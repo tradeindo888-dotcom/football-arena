@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
+import { isAdmin } from '@/lib/requireAdmin';
 
 // 1. GET: Mengambil semua voting
 export async function GET() {
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
   try {
     const res = await pool.query(`
       SELECT p.id, p.question, p.slug, p.is_active, 
@@ -20,6 +23,8 @@ export async function GET() {
 
 // 2. POST: Membuat voting baru
 export async function POST(req: Request) {
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
   try {
     const { question, slug, options } = await req.json();
 
@@ -44,6 +49,8 @@ export async function POST(req: Request) {
 
 // 3. PUT: Mengedit voting yang sudah ada
 export async function PUT(req: Request) {
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
   try {
     const { id, question, slug, options } = await req.json();
 
@@ -86,6 +93,8 @@ export async function PUT(req: Request) {
 
 // 4. DELETE: Menghapus voting
 export async function DELETE(req: Request) {
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');

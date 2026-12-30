@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
+import { isAdmin } from '@/lib/requireAdmin';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +14,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
   try {
     const { title, slug, excerpt, content, cover_image, image_caption, category } = await req.json();
     const contentString = JSON.stringify(content || []);
@@ -32,6 +35,8 @@ export async function POST(req: Request) {
 }
 
 export async function PUT(req: Request) {
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
   try {
     const body = await req.json();
     const { id, title, slug, excerpt, content, cover_image, image_caption, category } = body;
@@ -61,6 +66,8 @@ export async function PUT(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');

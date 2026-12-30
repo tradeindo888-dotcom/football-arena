@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
+import { isAdmin } from '@/lib/requireAdmin';
 
 export async function GET() {
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
   try {
     const res = await pool.query(`
       SELECT d.id, d.topic, d.description, d.slug, d.is_active, 
@@ -18,6 +21,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
   try {
     const { topic, description, slug, sides } = await req.json();
 
@@ -41,6 +46,8 @@ export async function POST(req: Request) {
 
 // FUNGSI PUT UNTUK EDIT DEBAT
 export async function PUT(req: Request) {
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
   try {
     const { id, topic, description, slug, sides } = await req.json();
 
@@ -84,6 +91,8 @@ export async function PUT(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');

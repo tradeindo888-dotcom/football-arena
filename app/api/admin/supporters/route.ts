@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
+import { isAdmin } from '@/lib/requireAdmin';
 
 // 1. GET: Ambil SEMUA pesan (pending, approved, rejected)
 export async function GET() {
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
   try {
     const res = await pool.query(
       "SELECT * FROM supporter_messages ORDER BY created_at DESC"
@@ -15,6 +18,8 @@ export async function GET() {
 
 // 2. PUT: Update status (Approve/Reject)
 export async function PUT(req: NextRequest) {
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
   try {
     const { id, status } = await req.json();
     if (!id || !status) return NextResponse.json({ error: 'Data tidak lengkap' }, { status: 400 });
@@ -31,6 +36,8 @@ export async function PUT(req: NextRequest) {
 
 // 3. DELETE: Hapus pesan permanen
 export async function DELETE(req: NextRequest) {
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');

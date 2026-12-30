@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/server';
+import { isAdmin } from '@/lib/requireAdmin';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
   const supabase = createAdminClient();
 
   try {
