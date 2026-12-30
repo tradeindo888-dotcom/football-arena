@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/server';
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const supabase = createAdminClient();
@@ -17,8 +18,8 @@ export async function GET() {
 
     // Ambil ID Kategori
     const { data: catData } = await supabase.from('categories').select('id, slug');
-    const transferId = catData?.find(c => c.slug === 'transfer-center')?.id;
-    const analysisId = catData?.find(c => c.slug === 'analysis-predictions')?.id;
+    const transferId = catData?.find((c: { slug: string }) => c.slug === 'transfer-center')?.id;
+    const analysisId = catData?.find((c: { slug: string }) => c.slug === 'analysis-predictions')?.id;
 
     // 2. Masukkan Berita (Hapus data lama dengan slug yang sama agar tidak duplikat)
     await supabase.from('articles').delete().in('slug', ['manchester-united-cari-striker-1', 'el-clasico-preview']);

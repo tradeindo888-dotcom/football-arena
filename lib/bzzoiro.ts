@@ -2728,3 +2728,15 @@ export async function getEventMatchInfo(id: string | number): Promise<MatchInfo>
     manOfTheMatch,
   };
 }
+
+
+/* === Compatibility type exports untuk components === */
+export type BsdIncident = any;
+export type BsdLineup = any;
+export type BsdPlayerStat = any;
+export type BsdPlayerStatsResponse = any;
+export type BsdMatchStats = any;
+export type BsdTeamStats = any;
+export type BsdShot = any;
+export type BsdMomentum = any;
+export type BsdXgPerMinute = any;

@@ -88,7 +88,7 @@ export default function MatchStats({
 // ==========================================
 // TAB 1: RINGKASAN
 // ==========================================
-function StatRow({ label, home, away, isPercent = false, format = (v: number) => v }: {
+function StatRow({ label, home, away, isPercent = false, format = (v: number) => String(v) }: {
   label: string;
   home: number | null | undefined;
   away: number | null | undefined;
