@@ -26,8 +26,7 @@ export default function LoginPage() {
 
       if (res.ok) {
         // Redirect ke homepage dan refresh agar status login terupdate
-        router.push('/');
-        router.refresh();
+        window.location.assign('/');
       } else {
         setErr(data.error);
       }
