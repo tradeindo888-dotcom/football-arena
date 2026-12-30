@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 
 async function getNews() {
   try {
-    const res = await fetch('http://localhost:3000/api/news', { cache: 'no-store' });
+    const res = await fetch(`http://localhost:${process.env.PORT || 3000}/api/news`, { cache: 'no-store' });
     if (!res.ok) return [];
     return res.json();
   } catch { return []; }
