@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
 import { cookies } from 'next/headers';
+import { isAdminEmail } from '@/lib/requireAdmin';
 
 export async function GET() {
   const sessionId = cookies().get('fa_auth')?.value;
@@ -16,7 +17,7 @@ export async function GET() {
 
     if (res.rows.length === 0) return NextResponse.json({ user: null });
     
-    return NextResponse.json({ user: res.rows[0] });
+    return NextResponse.json({ user: { ...res.rows[0], isAdmin: isAdminEmail(res.rows[0].email) } });
   } catch {
     return NextResponse.json({ user: null });
   }

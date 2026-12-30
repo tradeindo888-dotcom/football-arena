@@ -51,6 +51,11 @@ export default function Header() {
               {n.label}
             </Link>
           ))}
+          {user?.isAdmin && (
+            <Link href="/admin" className="ml-2 rounded-lg border border-gold-500/50 px-3 py-2 text-sm font-bold text-gold-400 hover:bg-gold-500 hover:text-black">
+              Admin
+            </Link>
+          )}
         </nav>
 
         {/* Bagian Kanan: Login / Profil */}
@@ -110,6 +115,11 @@ export default function Header() {
                 {n.label}
               </Link>
             ))}
+            {user?.isAdmin && (
+              <Link href="/admin" onClick={() => setOpen(false)} className="rounded-lg border border-gold-500/50 px-4 py-3 text-sm font-bold text-gold-400">
+                Dashboard Admin
+              </Link>
+            )}
             <hr className="border-white/5 my-2" />
             {user ? (
               <button onClick={handleLogout} className="btn border border-red-500/30 text-red-400 w-full py-3 hover:bg-red-500 hover:text-white transition-colors">

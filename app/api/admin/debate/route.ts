@@ -59,13 +59,13 @@ export async function PUT(req: Request) {
 
     // 2. Ambil ID sisi yang saat ini ada di database
     const existingSidesRes = await pool.query('SELECT id FROM debate_options WHERE debate_id = $1', [id]);
-    const existingIds = existingSidesRes.rows.map(r => r.id);
-    const incomingIds = sides.filter((s: any) => s.id).map((s: any) => parseInt(s.id));
+    const existingIds = existingSidesRes.rows.map(r => String(r.id));
+    const incomingIds = sides.filter((s: any) => s.id).map((s: any) => String(s.id));
 
     // 3. Hapus sisi yang dibuang oleh admin
     const toDelete = existingIds.filter(dbId => !incomingIds.includes(dbId));
     if (toDelete.length > 0) {
-      await pool.query('DELETE FROM debate_options WHERE id = ANY($1::int[])', [toDelete]);
+      await pool.query('DELETE FROM debate_options WHERE id::text = ANY($1::text[])', [toDelete]);
     }
 
     // 4. Update sisi lama & masukkan sisi baru

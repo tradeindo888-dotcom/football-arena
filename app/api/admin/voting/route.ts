@@ -59,14 +59,14 @@ export async function PUT(req: Request) {
 
     // Ambil ID pilihan yang ada di database saat ini
     const existingOptsRes = await pool.query('SELECT id FROM poll_options WHERE poll_id = $1', [id]);
-    const existingIds = existingOptsRes.rows.map(r => r.id);
+    const existingIds = existingOptsRes.rows.map(r => String(r.id));
 
-    const incomingIds = options.filter((o: any) => o.id).map((o: any) => parseInt(o.id));
+    const incomingIds = options.filter((o: any) => o.id).map((o: any) => String(o.id));
     
     // Hapus pilihan yang dibuang oleh Admin
     const toDelete = existingIds.filter(dbId => !incomingIds.includes(dbId));
     if (toDelete.length > 0) {
-      await pool.query('DELETE FROM poll_options WHERE id = ANY($1::int[])', [toDelete]);
+      await pool.query('DELETE FROM poll_options WHERE id::text = ANY($1::text[])', [toDelete]);
     }
 
     // Update pilihan lama & masukkan pilihan baru
