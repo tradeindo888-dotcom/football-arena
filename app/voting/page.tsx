@@ -1,4 +1,5 @@
 import VoteCard from '@/components/VoteCard';
+import ShareButtons from '@/components/ShareButtons';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,8 +25,8 @@ export default async function VotingPage() {
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         {(polls ?? []).map((p: any) => (
+          <div key={p.id}>
           <VoteCard
-            key={p.id}
             poll={{
               id: p.id,
               question: p.question,
@@ -37,6 +38,8 @@ export default async function VotingPage() {
               }, {})
             }}
           />
+          <ShareButtons path={`/voting/${p.slug}`} title={p.question} />
+          </div>
         ))}
         {(!polls || polls.length === 0) && (
           <div className="col-span-2 card text-center py-12">

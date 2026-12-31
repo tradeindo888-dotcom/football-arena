@@ -1,10 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 
 export default function StadiumWelcome() {
   const [show, setShow] = useState(false);
-  const router = useRouter();
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -20,8 +18,6 @@ export default function StadiumWelcome() {
     try {
       await fetch('/api/attendance', { method: 'POST' });
     } catch {}
-    router.push('/');
-    router.refresh();
   }
 
   if (!show) return null;

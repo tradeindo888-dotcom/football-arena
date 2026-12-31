@@ -2,8 +2,28 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Calendar, Tag, User } from 'lucide-react';
 import { pool } from '@/lib/db';
+import type { Metadata } from 'next';
+import ShareButtons from '@/components/ShareButtons';
+import { shareMetadata, teaser } from '@/lib/share';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const res = await pool.query('SELECT title, excerpt, content FROM articles WHERE slug = $1', [params.slug]);
+  const a = res.rows[0];
+  if (!a) return {};
+
+  let text = a.excerpt;
+  if (!text) {
+    try {
+      const first = JSON.parse(a.content)[0];
+      text = first.lead || first.paragraph;
+    } catch {
+      text = a.content;
+    }
+  }
+  return shareMetadata('news', params.slug, a.title, teaser(text));
+}
 
 export default async function ArticleDetailPage({ params }: { params: { slug: string } }) {
   const res = await pool.query('SELECT * FROM articles WHERE slug = $1', [params.slug]);
@@ -43,6 +63,7 @@ export default async function ArticleDetailPage({ params }: { params: { slug: st
         <h1 className="text-3xl font-black leading-tight text-white md:text-5xl text-balance">
           {article.title}
         </h1>
+        <ShareButtons path={`/news/${article.slug}`} title={article.title} />
       </header>
 
       {/* FOTO UTAMA & CAPTION COVER */}
