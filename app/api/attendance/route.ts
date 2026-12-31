@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
+import { isAdmin } from '@/lib/requireAdmin';
 
 // Mencatat satu kunjungan setiap kali tombol SELAMAT DATANG diklik
 export async function POST(req: NextRequest) {
+  if (await isAdmin()) return NextResponse.json({ ok: true, skipped: 'admin' });
   const token = req.cookies.get('fa_session')?.value;
   if (!token || token.length > 100) return NextResponse.json({ ok: false }, { status: 400 });
 
