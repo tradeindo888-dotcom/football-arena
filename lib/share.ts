@@ -21,3 +21,8 @@ export function shareMetadata(type: 'news' | 'voting' | 'debate', slug: string, 
     twitter: { card: 'summary_large_image', title, description, images: [image] },
   };
 }
+
+export function pollTeaser(labels: string[]) {
+  const list = labels.filter(Boolean).slice(0, 4).join(', ');
+  return `${list ? `Pilihan: ${list}. ` : ''}Siapa pilihanmu? Ikut voting di Football Arena.`;
+}

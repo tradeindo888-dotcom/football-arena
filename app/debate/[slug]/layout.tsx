@@ -11,7 +11,7 @@ async function getDebate(slug: string) {
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const d = await getDebate(params.slug);
   if (!d) return {};
-  return shareMetadata('debate', params.slug, d.topic, teaser(d.description) || 'Ikut debat di Football Arena.');
+  return shareMetadata('debate', params.slug, d.topic, teaser(d.description, 200) || 'Ikut debat di Football Arena.');
 }
 
 export default async function DebateLayout({ children, params }: { children: React.ReactNode; params: { slug: string } }) {
@@ -21,7 +21,7 @@ export default async function DebateLayout({ children, params }: { children: Rea
       {children}
       {d && (
         <div className="mx-auto max-w-4xl">
-          <ShareButtons path={`/debate/${params.slug}`} title={d.topic} />
+          <ShareButtons path={`/debate/${params.slug}`} title={d.topic} text={teaser(d.description, 200)} />
         </div>
       )}
     </>

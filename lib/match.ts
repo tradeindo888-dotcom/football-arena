@@ -35,3 +35,22 @@ export function matchSummary(event: any) {
     version: encodeURIComponent(showScore ? `${event.home_score}-${event.away_score}` : 'vs'),
   };
 }
+
+// Daftar pencetak gol sebagai cuplikan isi, mis. "Gol: T. Nyoni 45'"
+export function goalTeaser(incidents: any) {
+  const list: any[] = Array.isArray(incidents?.incidents) ? incidents.incidents : [];
+  const goals = list
+    .filter((i) => {
+      const t = String(i?.type || i?.incident_type || i?.event_type || '').toLowerCase();
+      return t.includes('goal') && !t.includes('own') && !t.includes('disallow');
+    })
+    .sort((a, b) => Number(a.minute ?? a.time) - Number(b.minute ?? b.time))
+    .map((i) => {
+      const name = i.player_name || (typeof i.player === 'string' ? i.player : i.player?.name);
+      const minute = i.minute ?? i.time;
+      return name ? `${name}${minute != null ? ` ${minute}'` : ''}` : '';
+    })
+    .filter(Boolean);
+  if (goals.length === 0) return '';
+  return `Gol: ${goals.slice(0, 6).join(', ')}${goals.length > 6 ? ', dll.' : ''}. `;
+}

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Facebook, Instagram, Link2, MessageCircle } from 'lucide-react';
 
-export default function ShareButtons({ path, title }: { path: string; title: string }) {
+export default function ShareButtons({ path, title, text = '' }: { path: string; title: string; text?: string }) {
   const [info, setInfo] = useState('');
   const link = () => window.location.origin + path;
   const open = (url: string) => window.open(url, '_blank', 'noopener,noreferrer,width=600,height=600');
@@ -20,7 +20,7 @@ export default function ShareButtons({ path, title }: { path: string; title: str
   async function instagram() {
     if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
       try {
-        await navigator.share({ title, url: link() });
+        await navigator.share({ title, text: [title, text].filter(Boolean).join('\n\n'), url: link() });
       } catch {}
       return;
     }
@@ -39,7 +39,7 @@ export default function ShareButtons({ path, title }: { path: string; title: str
         <button type="button" className={style} onClick={instagram}>
           <Instagram size={14} /> Instagram
         </button>
-        <button type="button" className={style} onClick={() => open(`https://wa.me/?text=${encodeURIComponent(`${title}\n${link()}`)}`)}>
+        <button type="button" className={style} onClick={() => open(`https://wa.me/?text=${encodeURIComponent([`*${title}*`, text, `Selengkapnya: ${link()}`].filter(Boolean).join('\n\n'))}`)}>
           <MessageCircle size={14} /> WhatsApp
         </button>
         <button type="button" className={style} onClick={() => copy('Tautan disalin.')}>

@@ -5,14 +5,18 @@ import { ArrowLeft } from 'lucide-react';
 import { pool } from '@/lib/db';
 import VoteCard from '@/components/VoteCard';
 import ShareButtons from '@/components/ShareButtons';
-import { shareMetadata } from '@/lib/share';
+import { pollTeaser, shareMetadata } from '@/lib/share';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const res = await pool.query('SELECT question FROM polls WHERE slug = $1 AND is_active = true', [params.slug]);
+  const res = await pool.query(
+    `SELECT p.question, ARRAY(SELECT o.label FROM poll_options o WHERE o.poll_id = p.id ORDER BY o.position) AS labels
+     FROM polls p WHERE p.slug = $1 AND p.is_active = true`,
+    [params.slug]
+  );
   if (!res.rows[0]) return {};
-  return shareMetadata('voting', params.slug, res.rows[0].question, 'Siapa pilihanmu? Ikut voting di Football Arena.');
+  return shareMetadata('voting', params.slug, res.rows[0].question, pollTeaser(res.rows[0].labels));
 }
 
 export default async function PollPage({ params }: { params: { slug: string } }) {
@@ -39,7 +43,7 @@ export default async function PollPage({ params }: { params: { slug: string } })
           votes: Object.fromEntries(options.map((o: any) => [o.id, o.vote_count])),
         }}
       />
-      <ShareButtons path={`/voting/${params.slug}`} title={poll.question} />
+      <ShareButtons path={`/voting/${params.slug}`} title={poll.question} text={pollTeaser(options.map((o: any) => o.label))} />
     </div>
   );
 }

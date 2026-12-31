@@ -13,6 +13,11 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const a = res.rows[0];
   if (!a) return {};
 
+  return shareMetadata('news', params.slug, a.title, newsTeaser(a));
+}
+
+// Sebagian isi berita untuk pratinjau dan pesan yang dibagikan
+function newsTeaser(a: { excerpt?: string; content: string }) {
   let text = a.excerpt;
   if (!text) {
     try {
@@ -22,7 +27,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
       text = a.content;
     }
   }
-  return shareMetadata('news', params.slug, a.title, teaser(text));
+  return teaser(text, 200);
 }
 
 export default async function ArticleDetailPage({ params }: { params: { slug: string } }) {
@@ -63,7 +68,7 @@ export default async function ArticleDetailPage({ params }: { params: { slug: st
         <h1 className="text-3xl font-black leading-tight text-white md:text-5xl text-balance">
           {article.title}
         </h1>
-        <ShareButtons path={`/news/${article.slug}`} title={article.title} />
+        <ShareButtons path={`/news/${article.slug}`} title={article.title} text={newsTeaser(article)} />
       </header>
 
       {/* FOTO UTAMA & CAPTION COVER */}

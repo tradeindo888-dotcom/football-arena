@@ -1,5 +1,6 @@
 import VoteCard from '@/components/VoteCard';
 import ShareButtons from '@/components/ShareButtons';
+import { pollTeaser } from '@/lib/share';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,7 +39,7 @@ export default async function VotingPage() {
               }, {})
             }}
           />
-          <ShareButtons path={`/voting/${p.slug}`} title={p.question} />
+          <ShareButtons path={`/voting/${p.slug}`} title={p.question} text={pollTeaser(p.options.map((o: any) => o.label))} />
           </div>
         ))}
         {(!polls || polls.length === 0) && (
