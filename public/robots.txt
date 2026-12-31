@@ -1,2 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+
+Sitemap: https://football-arena-kjeh.onrender.com/sitemap.xml
