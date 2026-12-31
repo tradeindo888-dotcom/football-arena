@@ -11,6 +11,7 @@ import {
   LayoutGrid,
 } from 'lucide-react';
 import PitchView from '@/components/PitchView';
+import ApiImage from '@/components/ApiImage';
 import MatchIncidents from '@/components/MatchIncidents';
 import type { MatchInfo } from '@/lib/bzzoiro';
 
@@ -1593,6 +1594,7 @@ export default function MatchAnalysisClient(props: Props) {
             <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-3 md:gap-6">
 
               <div className="flex flex-col items-center md:items-end gap-1.5 min-w-0">
+                <ApiImage kind="team" id={event?.home_team_id} alt={homeTeamName} className="h-14 w-14 md:h-16 md:w-16 object-contain" />
                 <span className="text-base md:text-xl font-black text-white uppercase tracking-wide truncate max-w-full text-center md:text-right">
                   {homeTeamName}
                 </span>
@@ -1653,6 +1655,7 @@ export default function MatchAnalysisClient(props: Props) {
               </div>
 
               <div className="flex flex-col items-center md:items-start gap-1.5 min-w-0">
+                <ApiImage kind="team" id={event?.away_team_id} alt={awayTeamName} className="h-14 w-14 md:h-16 md:w-16 object-contain" />
                 <span className="text-base md:text-xl font-black text-white uppercase tracking-wide truncate max-w-full text-center md:text-left">
                   {awayTeamName}
                 </span>
@@ -1713,17 +1716,26 @@ export default function MatchAnalysisClient(props: Props) {
                 homeTeamName={homeTeamName}
                 awayTeamName={awayTeamName}
               />
+            </div>
 
-              {/* Pelatih di kiri & kanan, pemain terbaik di tengah */}
-              <div className="pointer-events-none absolute inset-x-2 bottom-1 z-10 grid grid-cols-3 items-center gap-2 text-[10px] md:text-xs">
-                <p className="truncate text-left font-bold text-red-300">
+            {/* Pelatih di kiri & kanan, pemain terbaik di tengah */}
+            <div className="mt-3 grid grid-cols-3 items-center gap-2 text-[10px] md:text-xs">
+              <div className="flex min-w-0 flex-col items-start gap-1 md:flex-row md:items-center">
+                <ApiImage kind="manager" id={info?.homeCoachId} alt="" className="h-8 w-8 md:h-10 md:w-10 shrink-0 rounded-full bg-slate-200 object-cover object-top" />
+                <p className="max-w-full truncate font-bold text-red-300">
                   {info?.homeCoach && `Pelatih: ${info.homeCoach}`}
                 </p>
-                <p className="truncate text-center font-bold text-gold-400">
+              </div>
+              <div className="flex min-w-0 flex-col items-center gap-1 text-center">
+                <ApiImage kind="player" id={info?.manOfTheMatch?.id} alt="" className="h-14 w-14 rounded-full border-2 border-gold-400 bg-slate-200 object-cover object-top" />
+                <p className="max-w-full font-bold text-gold-400">
                   {info?.manOfTheMatch &&
                     `⭐ Pemain Terbaik: ${info.manOfTheMatch.name} (${info.manOfTheMatch.rating.toFixed(1)})`}
                 </p>
-                <p className="truncate text-right font-bold text-blue-300">
+              </div>
+              <div className="flex min-w-0 flex-col items-end gap-1 md:flex-row-reverse md:items-center">
+                <ApiImage kind="manager" id={info?.awayCoachId} alt="" className="h-8 w-8 md:h-10 md:w-10 shrink-0 rounded-full bg-slate-200 object-cover object-top" />
+                <p className="max-w-full truncate font-bold text-blue-300">
                   {info?.awayCoach && `Pelatih: ${info.awayCoach}`}
                 </p>
               </div>
@@ -1749,6 +1761,7 @@ export default function MatchAnalysisClient(props: Props) {
                           <span className="flex h-5 w-5 items-center justify-center rounded-full border border-red-500/30 bg-red-600/20 text-[9px] font-bold text-red-400">
                             {p.jersey_number ?? p.shirt_number ?? p.number ?? '-'}
                           </span>
+                          <ApiImage kind="player" id={p.player_id ?? p.player?.id ?? p.id} alt="" className="h-7 w-7 shrink-0 rounded-full bg-slate-200 object-cover object-top" />
                           <span className="truncate">
                             {p.short_name || p.name || p.player_name || 'Pemain'}
                           </span>
@@ -1779,6 +1792,7 @@ export default function MatchAnalysisClient(props: Props) {
                           <span className="flex h-5 w-5 items-center justify-center rounded-full border border-blue-500/30 bg-blue-600/20 text-[9px] font-bold text-blue-400">
                             {p.jersey_number ?? p.shirt_number ?? p.number ?? '-'}
                           </span>
+                          <ApiImage kind="player" id={p.player_id ?? p.player?.id ?? p.id} alt="" className="h-7 w-7 shrink-0 rounded-full bg-slate-200 object-cover object-top" />
                           <span className="truncate">
                             {p.short_name || p.name || p.player_name || 'Pemain'}
                           </span>

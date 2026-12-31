@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getEventsByDate, getLeagueName, getLeagueCountry } from '@/lib/bzzoiro';
 import DateFilter from '@/components/DateFilter';
+import ApiImage from '@/components/ApiImage';
 import { Activity, ChevronDown, Clock, CalendarOff } from 'lucide-react';
 import { Suspense } from 'react';
 
@@ -151,13 +152,15 @@ export default async function PredictionPage({
                             </span>
                           </div>
                           <div className="flex items-center justify-between my-4">
-                            <div className="flex-1 text-center">
+                            <div className="flex-1 min-w-0 text-center">
+                              <ApiImage kind="team" id={event.home_team_id} alt="" className="mx-auto mb-2 h-12 w-12 object-contain" />
                               <p className="font-black text-white text-lg truncate">{event.home_team}</p>
                             </div>
                             <div className="flex items-center justify-center w-12 h-12 rounded-full bg-pitch-950 border border-white/10 text-gold-400 font-black text-sm mx-2 shadow-inner group-hover/card:border-gold-500/50 group-hover/card:shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-all">
                               VS
                             </div>
-                            <div className="flex-1 text-center">
+                            <div className="flex-1 min-w-0 text-center">
+                              <ApiImage kind="team" id={event.away_team_id} alt="" className="mx-auto mb-2 h-12 w-12 object-contain" />
                               <p className="font-black text-white text-lg truncate">{event.away_team}</p>
                             </div>
                           </div>

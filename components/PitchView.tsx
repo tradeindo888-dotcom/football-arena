@@ -1,8 +1,11 @@
 // components/PitchView.tsx
 'use client';
+import ApiImage from '@/components/ApiImage';
 
 type Player = {
   id?: string | number;
+  player_id?: string | number;
+  player?: any;
   jersey_number?: number | string;
   shirt_number?: number | string;
   number?: number | string;
@@ -323,7 +326,7 @@ export default function PitchView({
         title={name}
       >
         <div
-          className={`w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center text-xs md:text-sm font-black text-white border-2 ${
+          className={`relative w-9 h-9 md:w-11 md:h-11 rounded-full flex items-center justify-center text-xs md:text-sm font-black text-white border-2 ${
             isHome
               ? 'bg-[#2a0505]/95 border-red-500 pitch-anim-home'
               : 'bg-[#04102a]/95 border-blue-500 pitch-anim-away'
@@ -331,6 +334,17 @@ export default function PitchView({
           style={{ animationDelay: `${delay}s` }}
         >
           {jersey}
+          <ApiImage
+            kind="player"
+            id={p.player_id ?? p.player?.id ?? p.id}
+            alt={name}
+            className="absolute inset-0 h-full w-full rounded-full bg-slate-200 object-cover object-top"
+            badge={
+              <span className={`absolute -bottom-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] ${isHome ? 'bg-red-600' : 'bg-blue-600'}`}>
+                {jersey}
+              </span>
+            }
+          />
         </div>
         {name && (
           <span

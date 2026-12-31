@@ -2671,10 +2671,12 @@ export async function getEventStandings(
 export type MatchInfo = {
   homeCoach: string | null;
   awayCoach: string | null;
+  homeCoachId: string | number | null;
+  awayCoachId: string | number | null;
   homeCaptain: string | null;
   awayCaptain: string | null;
   // Dihitung dari rating tertinggi, bukan penghargaan resmi
-  manOfTheMatch: { name: string; rating: number; isHome: boolean | null } | null;
+  manOfTheMatch: { id: string | number | null; name: string; rating: number; isHome: boolean | null } | null;
 };
 
 function coachNameOf(c: any): string | null {
@@ -2689,6 +2691,20 @@ function captainNameOf(side: any, depth = 0): string | null {
   for (const v of Object.values(side)) {
     const found = captainNameOf(v, depth + 1);
     if (found) return found;
+  }
+  return null;
+}
+
+// Cari ID pemain di lineup berdasarkan nama (untuk foto)
+function playerIdByName(node: any, name: string, depth = 0): string | number | null {
+  if (!node || typeof node !== 'object' || depth > 6) return null;
+  if (!Array.isArray(node) && pickPlayerNameOf(node) === name) {
+    const id = node.player_id ?? node.player?.id ?? node.id;
+    if (id != null) return id;
+  }
+  for (const v of Object.values(node)) {
+    const found = playerIdByName(v, name, depth + 1);
+    if (found != null) return found;
   }
   return null;
 }
@@ -2712,8 +2728,10 @@ export async function getEventMatchInfo(id: string | number): Promise<MatchInfo>
           Number(b.assists || 0) - Number(a.assists || 0)
       )[0];
     if (best) {
+      const bestName = pickPlayerNameOf(best) || best.name;
       manOfTheMatch = {
-        name: pickPlayerNameOf(best) || best.name,
+        id: best.player_id ?? best.player?.id ?? playerIdByName(lineups, bestName),
+        name: bestName,
         rating: Number(best.rating),
         isHome: best.is_home ?? null,
       };
@@ -2723,6 +2741,8 @@ export async function getEventMatchInfo(id: string | number): Promise<MatchInfo>
   return {
     homeCoach: coachNameOf(event?.home_coach ?? event?.home_manager),
     awayCoach: coachNameOf(event?.away_coach ?? event?.away_manager),
+    homeCoachId: event?.home_coach?.id ?? event?.home_manager?.id ?? event?.home_coach_id ?? event?.home_manager_id ?? null,
+    awayCoachId: event?.away_coach?.id ?? event?.away_manager?.id ?? event?.away_coach_id ?? event?.away_manager_id ?? null,
     homeCaptain: captainNameOf(lineups?.lineups?.home),
     awayCaptain: captainNameOf(lineups?.lineups?.away),
     manOfTheMatch,
